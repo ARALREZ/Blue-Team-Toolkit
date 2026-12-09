@@ -1,0 +1,134 @@
+PASSWORD STRENGTH CHECKER
+Project Specification — Version 0.1
+
+1. PROJECT OVERVIEW
+
+Create a small desktop application in Python that checks the basic strength of a password entered by the user. The application is intended for learning Python and GUI programming. It should work locally and should not send or save passwords.
+
+This is a standalone educational tool. It does not replace an enterprise security product, endpoint protection, a password manager, or a full password-auditing solution. It does not duplicate Wazuh functionality.
+
+2. PROJECT GOAL
+
+Build a simple graphical interface that allows a user to:
+- enter a password;
+- show or hide the entered password;
+- check the password against a small set of basic strength rules;
+- see a strength result and suggestions for improvement;
+- clear the input and result.
+
+3. TECHNOLOGY REQUIREMENTS
+
+- Programming language: Python 3
+- GUI library: Tkinter (Python standard library)
+- No external packages are required for version 0.1.
+- The application must run locally on the user's computer.
+
+4. VERSION 0.1 — REQUIRED FEATURES
+
+A. Main Window
+- Display the application title: "Password Strength Checker".
+- Display a label explaining what the user should enter.
+- Provide a password input field.
+- Mask the password by default.
+
+B. Show / Hide Password
+- Provide a checkbox or button to show the password in plain text.
+- When disabled, the password must be masked again.
+
+C. Check Password
+- Provide a button labelled "Check Password".
+- When clicked, evaluate the password using these basic rules:
+  1. At least 8 characters long.
+  2. Contains at least one uppercase letter.
+  3. Contains at least one lowercase letter.
+  4. Contains at least one digit.
+  5. Contains at least one special character (for example: !, @, #, or $).
+- Display a result based on the number of rules passed:
+  - 0–2 rules passed: Weak
+  - 3–4 rules passed: Medium
+  - 5 rules passed: Strong
+- Display which rules passed and which rules need improvement.
+
+D. Input Validation
+- If the input is empty, display a clear message asking the user to enter a password.
+- Do not crash when the input contains spaces or special characters.
+
+E. Clear Input
+- Provide a button labelled "Clear".
+- Clear the password field and remove the previous result and suggestions.
+- Return the password field to its masked state.
+
+5. BASIC USER INTERFACE LAYOUT
+
+The main window should contain:
+
+- Application title
+- Short instruction label
+- Password input field
+- Show / Hide control
+- "Check Password" button
+- "Clear" button
+- Strength result label
+- List of passed and failed rules
+
+Keep the interface simple, readable, and easy to use. Do not spend time on advanced styling in version 0.1.
+
+6. PRIVACY AND SECURITY REQUIREMENTS
+
+- Never save entered passwords to a file or database.
+- Never send passwords to an online service or API.
+- Never print passwords to the terminal or application logs.
+- Do not include real passwords in screenshots, test files, or example data.
+- The application should only display the result of its local checks.
+- Explain in the interface or README that the result is a basic estimate, not a guarantee that a password is secure.
+
+7. OUT OF SCOPE FOR VERSION 0.1
+
+Do not implement these features yet:
+- Password storage or password-manager functionality.
+- User accounts or login functionality.
+- Internet access or external API integration.
+- Checking passwords against data breaches.
+- Saving password history.
+- Database support.
+- Advanced password entropy calculations.
+- Complex animations or custom themes.
+
+8. SUGGESTED PROJECT STRUCTURE
+
+password-strength-checker/
+|
+|-- main.py
+|-- README.md
+|-- screenshots/
+|-- tests/
+
+For the first attempt, it is acceptable to keep the application in one Python file. Split the code into modules only when the project becomes larger.
+
+9. ACCEPTANCE CRITERIA
+
+Version 0.1 is complete when:
+- The application opens without errors.
+- The password field is masked by default.
+- The user can show and hide the password.
+- The Check Password button evaluates all five rules.
+- The application displays Weak, Medium, or Strong according to the defined scoring rules.
+- The application shows passed and failed rules.
+- Empty input is handled with a clear message.
+- The Clear button resets the interface.
+- No password is stored, transmitted, or written to logs.
+
+10. FUTURE IDEAS — NOT PART OF VERSION 0.1
+
+Possible features for later versions:
+- v0.2: Improve the visual layout and add clearer result indicators.
+- v0.3: Add unit tests for the password evaluation logic.
+- v0.4: Add configurable password rules.
+- v0.5: Add an optional passphrase quality check.
+- v1.0: Package the application for easier installation and write full documentation.
+
+11. FIRST DEVELOPMENT TASK
+
+Start by creating the main application window with Tkinter. Add the title, instruction label, password input field, and the two buttons. Then implement the password checks one at a time.
+
+Do not copy a complete solution. Build the application in small steps and test each feature before moving to the next one.
