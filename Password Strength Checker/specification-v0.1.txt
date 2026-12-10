@@ -1,6 +1,11 @@
 PASSWORD STRENGTH CHECKER
 Project Specification — Version 0.1
 
+Note: This is the historical v0.1 specification. The current
+implementation targets version 0.2 of the Password Strength Checker,
+which separates basic rule compliance from a weighted rule coverage
+indicator.
+
 1. PROJECT OVERVIEW
 
 Create a small desktop application in Python that checks the basic strength of a password entered by the user. The application is intended for learning Python and GUI programming. It should work locally and should not send or save passwords.

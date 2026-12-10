@@ -13,7 +13,7 @@ Blue Team utilities and improve programming skills.
 - Interface: Tkinter (GUI)
 - Description: A desktop application that evaluates
   password strength based on basic security criteria.
-- Status: In Development
+- Status: v0.2 — In Development (Reliable Basic Application)
 
 ## Technologies
 

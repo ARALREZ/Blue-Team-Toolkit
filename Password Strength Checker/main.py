@@ -1,14 +1,20 @@
-"""Password Strength Checker - version 0.1.
+"""Password Strength Checker - version 0.2.
 
 A small local Tkinter desktop application that checks the basic
 strength of a password entered by the user.
 
-Version 0.1 checks the user against a small set of basic rules:
+Version 0.2 checks the user against a small set of basic rules:
   1. At least 8 characters long.
   2. Contains at least one uppercase letter.
   3. Contains at least one lowercase letter.
   4. Contains at least one digit.
   5. Contains at least one special character.
+
+Version 0.2 separates basic rule compliance from an actual security
+assessment: the strength label reflects basic rule compliance, while the
+percentage is presented as "Rule Coverage" and is a weighted rule
+coverage indicator (0-100%). It is not an entropy score and not a
+scientifically valid security measurement.
 
 Scoring:
   0-2 rules passed -> Weak
@@ -16,9 +22,10 @@ Scoring:
   5 rules passed   -> Strong
 
 This is a basic educational estimate, not a guarantee that a password
-is secure. No password is ever stored, transmitted, or logged.
+is secure. No password is ever stored, transmitted, or logged. The
+result is a basic heuristic and does not measure real password security.
 
-Design note (version 0.1 visual upgrade):
+Design note (version 0.2 visual upgrade):
   The interface uses a purple / blue / green color theme.
 """
 
@@ -29,6 +36,7 @@ from typing import Tuple
 
 import tkinter as tk
 
+# Basic rule threshold for this educational tool (not a universal security recommendation).
 MIN_LENGTH = 8
 SPECIAL_CHARACTERS = frozenset(string.punctuation)
 
@@ -131,9 +139,12 @@ STRENGTH_WEIGHTS = {
 }
 
 
-def calculate_strength_percent(password: str) -> int:
-    """Return a strength percentage (0-100) in 1% steps, weighted by rule importance."""
-    result = evaluate_password(password)
+def calculate_rule_coverage(result: StrengthResult) -> int:
+    """Return the weighted rule coverage percentage (0-100) from a StrengthResult.
+
+    This measures how much of the basic weighted rules the password satisfies.
+    It is a rule-coverage heuristic, not an actual security assessment.
+    """
     if not result.checks:
         return 0
     total_weight = sum(STRENGTH_WEIGHTS.values())
@@ -285,15 +296,15 @@ class PasswordStrengthCheckerApp:
     def check_password(self) -> None:
         password = self.password_var.get()
 
-        if not password.strip():
+        if password == "":
             self.result_strength.set("Please enter a password.")
             self.meter_fill.config(width=0)
             self.clear_rules_display()
             return
 
         result = evaluate_password(password)
-        percent = calculate_strength_percent(password)
-        self.result_strength.set(f"Strength: {result.strength.value} ({percent}%)")
+        percent = calculate_rule_coverage(result)
+        self.result_strength.set(f"Strength: {result.strength.value} (Rule Coverage: {percent}%)")
         self.result_label.config(fg=self.strength_color(result.strength))
         self.meter_fill.config(bg=self.strength_color(result.strength), width=int(380 * percent / 100))
         self.display_rules(result)
