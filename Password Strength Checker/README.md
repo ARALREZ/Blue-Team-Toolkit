@@ -2,31 +2,26 @@
 
 A small desktop application built with Python and Tkinter that checks the basic strength of a password entered by the user.
 
-## Version 0.2
+## Version 0.3
 
 This is an educational tool for learning Python and GUI programming. It works fully locally — no password is ever stored, sent, or logged.
+
+Version 0.3 reorganizes the existing v0.2 functionality into a small `password_checker` package while preserving the original behaviour.
 
 ### Features
 
 - Password input field with the password masked by default.
 - "Show password" checkbox to reveal / hide the entered password.
 - "Check Password" button that evaluates the password against basic strength rules.
-- Enter key support in the password field.
 - Result displayed as **Weak**, **Medium**, or **Strong**, with color-coded feedback.
-- Strength meter bar that fills proportionally to the rule coverage percentage.
 - Shows which rules passed and which rules need improvement, plus suggestions.
+- Strength percentage presented as **Rule Coverage** (**0% to 100%**) in **1% steps**, calculated with a weighted score based on rule importance.
 - "Clear" button to reset the input and remove the previous result.
-
-### Password evaluation
-
-Version 0.2 separates basic rule compliance from an actual security assessment:
-
-- **Basic check**: classifies the password as **Weak**, **Medium**, or **Strong** based on how many of the five basic rules it satisfies (0–2 Weak, 3–4 Medium, 5 Strong).
-- **Rule Coverage**: a weighted percentage from **0% to 100%** in **1% steps**, derived from weighted rule importance (length 30, uppercase 10, lowercase 10, digit 15, special 10).
-
-The percentage is a rule-coverage heuristic, not a scientifically accurate measure of password security.
+- Pressing **Enter** in the password field also triggers the check.
 
 ### Strength levels and rule coverage
+
+The result contains two distinct concepts:
 
 1. **Strength** — the basic compliance classification based on the number of rules passed:
    - 0–2 rules passed → **Weak**
@@ -40,12 +35,14 @@ The percentage is a rule-coverage heuristic, not a scientifically accurate measu
    - Digit: 15
    - Special character: 10
    - Total weight: 75
-   - A password satisfying all five basic rules scores **100%**.
-   - The value is rounded to whole numbers.
+
+   A password satisfying all five basic rules scores **100%**. The value is rounded to whole numbers.
+
+Neither value is an actual security assessment. Rule Coverage is a weighted completion score, not an entropy measurement or a scientifically valid security measurement.
 
 ### Basic password rules
 
-Version 0.2 checks the following basic rules:
+Version 0.3 checks the following basic rules:
 
 1. At least 8 characters long.
 2. Contains at least one uppercase letter.
@@ -53,28 +50,26 @@ Version 0.2 checks the following basic rules:
 4. Contains at least one digit.
 5. Contains at least one special character (e.g. `!`, `@`, `#`, `$`).
 
-### Input validation
+### Limitations of the evaluation
 
-- Empty input: a clear message asks the user to enter a password.
-- Whitespace-only passwords are evaluated as passwords and will fail the basic rules.
-- Leading and trailing spaces are not stripped; passwords are evaluated as entered.
+- The application is a basic heuristic and is not a substitute for professional password auditing.
+- A predictable password (for example `Password1!`) can satisfy all five basic rules and be classified as Strong.
+- No dictionary, breach, or entropy checks are performed.
 
-### Password evaluation API
+### Input behavior
 
-- `check_password_rules(password) -> tuple[RuleCheck, ...]` — runs all strength rules and returns per-rule results.
-- `evaluate_password(password) -> StrengthResult` — returns the overall basic strength, checks, counts, and suggestions.
-- `calculate_rule_coverage(result) -> int` — returns the weighted rule coverage percentage (0–100) from a `StrengthResult`.
-
-Supporting types: `StrengthLevel`, `RuleCheck`, `StrengthResult`.
+- The minimum length rule uses a threshold of 8 characters; this is a configurable basic rule for the educational tool and not a universal security recommendation.
+- Empty strings and whitespace-only passwords are distinguished; passwords are not stripped or normalized before evaluation.
+- Unicode characters and long passwords are handled.
 
 ### Privacy and security
 
 - No passwords are saved to a file or database.
 - No passwords are sent to an online service or API.
-- No passwords are printed to the terminal or logs.
+- No passwords are printed to the terminal or application logs.
 - The result is a basic estimate, not a guarantee that a password is secure.
 
-## Getting started
+### Getting started
 
 The project requires Python 3 and the Tkinter library, which is part of the Python standard library — no external packages are needed.
 
@@ -82,34 +77,73 @@ The project requires Python 3 and the Tkinter library, which is part of the Pyth
 python main.py
 ```
 
-## Running tests
+### Development setup
+
+The development tooling uses `ruff` (lint and format) and `mypy` (static type checking), configured in `pyproject.toml`.
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install ruff mypy
+```
+
+### Running the tests and quality checks
+
+The automated test suite uses the Python standard library `unittest` framework. Quality checks use `ruff` and `mypy`.
 
 ```bash
 python -m unittest discover -s tests -v
+ruff check .
+ruff format --check .
+mypy password_checker
 ```
 
-## Project structure
+The same checks are executed by the GitHub Actions CI workflow.
+
+### Architecture
+
+The application code lives in the `password_checker` package:
+
+- `main.py` — application entry point.
+- `password_checker/application.py` — application lifecycle and coordination.
+- `password_checker/gui.py` — Tkinter interface.
+- `password_checker/models.py` — data models.
+- `password_checker/config.py` — configuration.
+- `password_checker/rules.py` — password rules.
+- `password_checker/scoring.py` — rule coverage scoring.
+- `password_checker/evaluator.py` — password evaluation.
+
+See `docs/architecture.md` for details.
+
+### Project structure
 
 ```
-password-strength-checker/
-|
+Password Strength Checker/
 |-- main.py
+|-- pyproject.toml
 |-- README.md
 |-- specification-v0.1.txt
+|-- docs/
+|   |-- architecture.md
+|   `-- testing.md
+|-- password_checker/
+|   |-- __init__.py
+|   |-- application.py
+|   |-- gui.py
+|   |-- config.py
+|   |-- evaluator.py
+|   |-- models.py
+|   |-- rules.py
+|   `-- scoring.py
 |-- tests/
-|   |-- test_password_rules.py
-|   |-- test_password_evaluation.py
-|   |-- test_input_validation.py
-|   `-- test_strength_scoring.py
+|   |-- integration/
+|   `-- unit/
+`-- .github/
+    `-- workflows/
+        `-- ci.yml
 ```
 
-## Future ideas (not part of version 0.2)
+### Future ideas (not part of version 0.3)
 
-- v0.3: Improve the visual layout further and add clearer result indicators.
 - v0.4: Add configurable password rules.
 - v0.5: Add an optional passphrase quality check.
 - v1.0: Package the application for easier installation and write full documentation.
-
-## Disclaimer
-
-This is a basic educational tool, not an enterprise-grade password auditing solution.

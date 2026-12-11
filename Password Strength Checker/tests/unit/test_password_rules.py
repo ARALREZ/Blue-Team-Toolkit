@@ -2,7 +2,7 @@
 
 import unittest
 
-from main import check_password_rules
+from password_checker import check_password_rules
 
 
 def passed_labels(password: str) -> set:

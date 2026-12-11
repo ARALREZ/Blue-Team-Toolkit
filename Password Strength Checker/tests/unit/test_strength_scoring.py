@@ -2,7 +2,13 @@
 
 import unittest
 
-from main import STRENGTH_WEIGHTS, StrengthLevel, StrengthResult, calculate_rule_coverage, evaluate_password
+from password_checker import (
+    STRENGTH_WEIGHTS,
+    StrengthLevel,
+    StrengthResult,
+    calculate_rule_coverage,
+    evaluate_password,
+)
 
 
 class StrengthScoringTestCase(unittest.TestCase):

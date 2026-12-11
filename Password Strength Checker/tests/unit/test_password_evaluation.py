@@ -2,7 +2,7 @@
 
 import unittest
 
-from main import StrengthLevel, evaluate_password
+from password_checker import StrengthLevel, evaluate_password
 
 
 class PasswordEvaluationTestCase(unittest.TestCase):
