@@ -1,0 +1,11 @@
+# CMake build output
+/build/
+/cmake-build-*/
+
+# Compiled files
+*.o
+*.a
+*.so
+
+# Executable
+fic
