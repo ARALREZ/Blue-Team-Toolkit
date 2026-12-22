@@ -69,6 +69,19 @@ Version 0.3 checks the following basic rules:
 - No passwords are printed to the terminal or application logs.
 - The result is a basic estimate, not a guarantee that a password is secure.
 
+### User interface
+
+The v0.3 graphical interface uses a modern dark cybersecurity theme:
+
+- Deep slate background (`#0f172a`).
+- Slate panel surfaces for result areas (`#1e293b`).
+- Dark password entry field (`#0b1220`) with a green accent for focus and the primary action.
+- Result colors: green for Strong, amber for Medium, red for Weak.
+- Strength meter bar inside the result panel.
+- Rules display with PASS / FAIL markers and suggestions.
+
+The main window is sized `460x540` and keeps a clear visual hierarchy.
+
 ### Getting started
 
 The project requires Python 3 and the Tkinter library, which is part of the Python standard library — no external packages are needed.

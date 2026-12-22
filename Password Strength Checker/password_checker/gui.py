@@ -6,6 +6,18 @@ from .evaluator import evaluate_password
 from .models import StrengthLevel, StrengthResult
 from .scoring import calculate_rule_coverage
 
+BACKGROUND = "#0f172a"
+PANEL = "#1e293b"
+ENTRY_BACKGROUND = "#0b1220"
+TEXT = "#e6edf3"
+MUTED = "#94a3b8"
+ACCENT = "#10b981"
+SUCCESS = "#22c55e"
+WARNING = "#f59e0b"
+DANGER = "#ef4444"
+TRACK = "#0b1220"
+BORDER = "#334155"
+
 
 class PasswordStrengthCheckerApp:
     """Tkinter desktop application for checking basic password strength."""
@@ -19,30 +31,30 @@ class PasswordStrengthCheckerApp:
         )
 
         root.title("Password Strength Checker")
-        root.geometry("460x480")
-        root.configure(bg="#f6f4ff")
+        root.geometry("460x540")
+        root.configure(bg=BACKGROUND)
 
         # Title
         tk.Label(
             root,
             text="Password Strength Checker",
             font=("TkDefaultFont", 20, "bold"),
-            bg="#f6f4ff",
-            fg="#5b21b6",
-        ).pack(pady=(14, 0))
+            bg=BACKGROUND,
+            fg=TEXT,
+        ).pack(pady=(18, 0))
 
         # Instruction
         tk.Label(
             root,
             text="Enter a password to check its strength:",
             font=("TkDefaultFont", 11),
-            bg="#f6f4ff",
-            fg="#4c1d95",
-        ).pack(pady=(10, 2))
+            bg=BACKGROUND,
+            fg=MUTED,
+        ).pack(pady=(8, 2))
 
         # Password entry + show/hide checkbox
-        entry_frame = tk.Frame(root, bg="#f6f4ff")
-        entry_frame.pack(pady=8, fill="x", padx=30)
+        entry_frame = tk.Frame(root, bg=BACKGROUND)
+        entry_frame.pack(pady=12, fill="x", padx=30)
 
         self.entry = tk.Entry(
             entry_frame,
@@ -50,14 +62,16 @@ class PasswordStrengthCheckerApp:
             show="*",
             width=40,
             font=("TkDefaultFont", 12),
-            bg="#ffffff",
+            bg=ENTRY_BACKGROUND,
+            fg=TEXT,
+            insertbackground=TEXT,
             relief="flat",
             bd=1,
             highlightthickness=2,
-            highlightbackground="#c4b5fd",
-            highlightcolor="#7c3aed",
+            highlightbackground=BORDER,
+            highlightcolor=ACCENT,
         )
-        self.entry.pack(side="left", fill="x", expand=True, padx=(0, 8), pady=2)
+        self.entry.pack(side="left", fill="x", expand=True, padx=(0, 10), pady=2)
         self.entry.bind("<Return>", lambda event: self.check_password())
 
         self.show_check = tk.Checkbutton(
@@ -65,63 +79,66 @@ class PasswordStrengthCheckerApp:
             text="Show password",
             variable=self.show_var,
             command=self.toggle_show,
-            bg="#f6f4ff",
-            fg="#4c1d95",
+            bg=BACKGROUND,
+            fg=MUTED,
             font=("TkDefaultFont", 10),
-            activebackground="#ede9fe",
+            activebackground=BACKGROUND,
         )
         self.show_check.pack(side="left")
 
         # Buttons
-        button_frame = tk.Frame(root, bg="#f6f4ff")
-        button_frame.pack(pady=6)
+        button_frame = tk.Frame(root, bg=BACKGROUND)
+        button_frame.pack(pady=10)
 
         self.check_button = tk.Button(
             button_frame,
             text="Check Password",
             command=self.check_password,
-            bg="#7c3aed",
-            fg="#ffffff",
+            bg=ACCENT,
+            fg="#052e16",
             font=("TkDefaultFont", 11, "bold"),
-            padx=14,
-            pady=5,
+            padx=18,
+            pady=6,
             relief="flat",
         )
-        self.check_button.pack(side="left", padx=4)
+        self.check_button.pack(side="left", padx=6)
 
         self.clear_button = tk.Button(
             button_frame,
             text="Clear",
             command=self.clear_password,
-            bg="#e0e7ff",
-            fg="#3730a3",
+            bg=BORDER,
+            fg=TEXT,
             font=("TkDefaultFont", 11, "bold"),
-            padx=14,
-            pady=5,
+            padx=18,
+            pady=6,
             relief="flat",
         )
-        self.clear_button.pack(side="left", padx=4)
+        self.clear_button.pack(side="left", padx=6)
 
-        # Result label
+        # Result panel
+        self.result_frame = tk.Frame(root, bg=PANEL)
+        self.result_frame.pack(pady=(0, 10), padx=30, fill="x")
+
         self.result_label = tk.Label(
-            root,
+            self.result_frame,
             textvariable=self.result_strength,
-            font=("TkDefaultFont", 14, "bold"),
-            bg="#f6f4ff",
-            fg="#5b21b6",
-            wraplength=420,
+            font=("TkDefaultFont", 16, "bold"),
+            bg=PANEL,
+            fg=self.strength_color(StrengthLevel.STRONG),
+            wraplength=400,
             text="Strength result will appear here.",
         )
-        self.result_label.pack(pady=10)
+        self.result_label.pack(pady=(16, 0))
 
-        # Strength meter (visual bar, fills based on percentage)
-        meter_parent = tk.Frame(root, bg="#f6f4ff")
-        meter_parent.pack(pady=(0, 8), padx=30, fill="x")
+        # Strength meter
+        meter_parent = tk.Frame(self.result_frame, bg=PANEL)
+        meter_parent.pack(fill="x", padx=12, pady=(0, 14))
 
-        self.meter_bg = tk.Frame(meter_parent, bg="#e5e7eb", height=12, width=380)
+        self.meter_bg = tk.Frame(meter_parent, bg=TRACK, height=12, width=380)
         self.meter_bg.pack(fill="x")
 
-        self.meter_fill = tk.Frame(self.meter_bg, bg="#dc2626", height=12, width=0)
+        self.meter_fill = tk.Frame(self.meter_bg, bg=DANGER, height=12, width=0)
         self.meter_fill.pack(side="left")
 
         # Rules display
@@ -132,17 +149,19 @@ class PasswordStrengthCheckerApp:
             state="disabled",
             wrap="word",
             font=("TkDefaultFont", 10),
+            bg=ENTRY_BACKGROUND,
+            fg=TEXT,
         )
         self.rules_text.pack(pady=4, padx=30, fill="x")
         self.rules_text.pack_propagate(False)
         self.rules_text.tag_configure(
-            "pass", foreground="#16a34a", font=("TkDefaultFont", 10, "bold")
+            "pass", foreground=SUCCESS, font=("TkDefaultFont", 10, "bold")
         )
         self.rules_text.tag_configure(
-            "fail", foreground="#dc2626", font=("TkDefaultFont", 10, "bold")
+            "fail", foreground=DANGER, font=("TkDefaultFont", 10, "bold")
         )
         self.rules_text.tag_configure(
-            "suggest", foreground="#2563eb", font=("TkDefaultFont", 10)
+            "suggest", foreground="#60a5fa", font=("TkDefaultFont", 10)
         )
 
         # Disclaimer
@@ -150,10 +169,10 @@ class PasswordStrengthCheckerApp:
             root,
             text="This is a basic estimate, not a guarantee that a password is secure.",
             font=("TkDefaultFont", 8),
-            bg="#f6f4ff",
-            fg="#6b7280",
-            wraplength=420,
-        ).pack(pady=(6, 14))
+            bg=BACKGROUND,
+            fg=MUTED,
+            wraplength=400,
+        ).pack(pady=(8, 14))
 
     def toggle_show(self) -> None:
         """Show or hide the password based on the checkbox state."""
@@ -178,17 +197,18 @@ class PasswordStrengthCheckerApp:
         )
         self.result_label.config(fg=self.strength_color(result.strength))
         self.meter_fill.config(
-            bg=self.strength_color(result.strength), width=int(380 * percent / 100)
+            bg=self.strength_color(result.strength),
+            width=int(380 * percent / 100),
         )
         self.display_rules(result)
 
     @staticmethod
     def strength_color(strength: StrengthLevel) -> str:
         if strength is StrengthLevel.STRONG:
-            return "#16a34a"  # green
+            return SUCCESS  # green
         if strength is StrengthLevel.MEDIUM:
-            return "#d97706"  # amber
-        return "#dc2626"  # red
+            return WARNING  # amber
+        return DANGER  # red
 
     def display_rules(self, result: StrengthResult) -> None:
         lines = []
@@ -215,6 +235,6 @@ class PasswordStrengthCheckerApp:
         self.show_var.set(False)
         self.entry.config(show="*")
         self.result_strength.set("Strength result will appear here.")
-        self.result_label.config(fg="#5b21b6")
+        self.result_label.config(fg=self.strength_color(StrengthLevel.STRONG))
         self.meter_fill.config(width=0)
         self.clear_rules_display()
