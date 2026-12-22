@@ -11,7 +11,11 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-add_executable(fic main.cpp)
+add_executable(fic
+    main.cpp
+    filehasher.cpp
+    filehasher.h
+)
 
 target_link_libraries(fic PRIVATE Qt6::Widgets OpenSSL::Crypto)
 
