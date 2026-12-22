@@ -2,11 +2,11 @@
 
 A small desktop application built with Python and Tkinter that checks the basic strength of a password entered by the user.
 
-## Version 0.3
+## Version 0.4
 
 This is an educational tool for learning Python and GUI programming. It works fully locally — no password is ever stored, sent, or logged.
 
-Version 0.3 reorganizes the existing v0.2 functionality into a small `password_checker` package while preserving the original behaviour.
+Version 0.4 adds detection of passwords from a small built-in list of commonly used passwords.
 
 ### Features
 
@@ -16,17 +16,20 @@ Version 0.3 reorganizes the existing v0.2 functionality into a small `password_c
 - Result displayed as **Weak**, **Medium**, or **Strong**, with color-coded feedback.
 - Shows which rules passed and which rules need improvement, plus suggestions.
 - Strength percentage presented as **Rule Coverage** (**0% to 100%**) in **1% steps**, calculated with a weighted score based on rule importance.
+- Warning banner for passwords that appear in the built-in common-password list, with an explanation of why the password was flagged.
 - "Clear" button to reset the input and remove the previous result.
 - Pressing **Enter** in the password field also triggers the check.
 
-### Strength levels and rule coverage
+### Strength levels, rule coverage and final assessment
 
-The result contains two distinct concepts:
+The result contains two distinct concepts that should not be confused:
 
-1. **Strength** — the basic compliance classification based on the number of rules passed:
-   - 0–2 rules passed → **Weak**
-   - 3–4 rules passed → **Medium**
-   - 5 rules passed → **Strong**
+1. **Final Assessment** — the strength shown to the user. It is based on the basic rules **and** the local common-password list:
+   - Password found in the common-password list → **Weak**.
+   - Password satisfies all five basic rules but is still a common password → **Weak**.
+   - 0–2 basic rules passed → **Weak**.
+   - 3–4 basic rules passed → **Medium**.
+   - All five basic rules passed (and the password is not common) → **Strong**.
 
 2. **Rule Coverage** — the weighted percentage of basic rules satisfied:
    - At least 8 characters long: 30
@@ -42,7 +45,7 @@ Neither value is an actual security assessment. Rule Coverage is a weighted comp
 
 ### Basic password rules
 
-Version 0.3 checks the following basic rules:
+Version 0.4 checks the following basic rules:
 
 1. At least 8 characters long.
 2. Contains at least one uppercase letter.
@@ -50,11 +53,34 @@ Version 0.3 checks the following basic rules:
 4. Contains at least one digit.
 5. Contains at least one special character (e.g. `!`, `@`, `#`, `$`).
 
+### Common-password detection
+
+Version 0.4 checks the entered password against a small, built-in list of commonly used passwords, for example:
+
+- `password`
+- `password1!`
+- `12345678`
+- `qwerty123`
+- `admin123`
+- `letmein`
+- `welcome1`
+
+Behavior:
+
+- The comparison is case-insensitive.
+- The list is stored locally inside the project (`password_checker/common_passwords.py`); no external service or API is queried.
+- A password found in the list never receives a **Strong** classification and triggers a visible warning in the GUI.
+
+Limitations of the local list:
+
+- The list is small and manually curated for this educational tool; it is illustrative, not comprehensive.
+- It does not include a full breach database and does not claim to detect every weak or compromised password.
+
 ### Limitations of the evaluation
 
 - The application is a basic heuristic and is not a substitute for professional password auditing.
-- A predictable password (for example `Password1!`) can satisfy all five basic rules and be classified as Strong.
-- No dictionary, breach, or entropy checks are performed.
+- A predictable password (for example `Password1!`) can satisfy all five basic rules; version 0.4 classifies such passwords as **Weak** when they appear in the local common-password list. The list is illustrative and not comprehensive.
+- No dictionary, breach, or entropy checks are performed beyond the small local list.
 
 ### Input behavior
 
@@ -71,7 +97,7 @@ Version 0.3 checks the following basic rules:
 
 ### User interface
 
-The v0.3 graphical interface uses a modern dark cybersecurity theme:
+The v0.4 graphical interface uses a modern dark cybersecurity theme:
 
 - Deep slate background (`#0f172a`).
 - Slate panel surfaces for result areas (`#1e293b`).
@@ -81,6 +107,8 @@ The v0.3 graphical interface uses a modern dark cybersecurity theme:
 - Rules display with PASS / FAIL markers and suggestions.
 
 The main window is sized `460x540` and keeps a clear visual hierarchy.
+
+When the entered password is detected as a common password, a warning banner appears in the result panel (amber) with the explanation of why the password was flagged. The final strength result is then shown as **Weak** even when the basic rule coverage is high (for example 100%).
 
 ### Getting started
 
@@ -155,8 +183,7 @@ Password Strength Checker/
         `-- ci.yml
 ```
 
-### Future ideas (not part of version 0.3)
+### Future ideas (not part of version 0.4)
 
-- v0.4: Add configurable password rules.
 - v0.5: Add an optional passphrase quality check.
 - v1.0: Package the application for easier installation and write full documentation.

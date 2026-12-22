@@ -22,15 +22,16 @@ class RuleCheck:
 
 @dataclass(frozen=True)
 class StrengthResult:
-    """Complete result of a password strength evaluation."""
+    """Complete result of a password strength evaluation.
+
+    `strength` holds the final assessment and also takes the local
+    common-password list into account. `checks` only reflect the basic
+    password rules.
+    """
 
     strength: StrengthLevel
     checks: tuple[RuleCheck, ...]
     passed_count: int
     failed_count: int
     suggestions: tuple[str, ...] = ()
-
-    @property
-    def is_strong(self) -> bool:
-        """Return True when the overall strength is Strong."""
-        return self.strength is StrengthLevel.STRONG
+    is_common: bool = False

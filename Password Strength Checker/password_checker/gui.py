@@ -2,6 +2,7 @@
 
 import tkinter as tk
 
+from .common_passwords import COMMON_PASSWORD_WARNING
 from .evaluator import evaluate_password
 from .models import StrengthLevel, StrengthResult
 from .scoring import calculate_rule_coverage
@@ -141,6 +142,17 @@ class PasswordStrengthCheckerApp:
         self.meter_fill = tk.Frame(self.meter_bg, bg=DANGER, height=12, width=0)
         self.meter_fill.pack(side="left")
 
+        # Warning shown only when the password is a common password.
+        self.warning_label = tk.Label(
+            self.result_frame,
+            text="",
+            font=("TkDefaultFont", 10, "bold"),
+            bg=PANEL,
+            fg=WARNING,
+            wraplength=400,
+        )
+        self.warning_label.pack_forget()
+
         # Rules display
         self.rules_text = tk.Text(
             root,
@@ -187,6 +199,7 @@ class PasswordStrengthCheckerApp:
         if password == "":
             self.result_strength.set("Please enter a password.")
             self.meter_fill.config(width=0)
+            self.update_common_warning(False)
             self.clear_rules_display()
             return
 
@@ -201,6 +214,7 @@ class PasswordStrengthCheckerApp:
             width=int(380 * percent / 100),
         )
         self.display_rules(result)
+        self.update_common_warning(result.is_common)
 
     @staticmethod
     def strength_color(strength: StrengthLevel) -> str:
@@ -230,6 +244,15 @@ class PasswordStrengthCheckerApp:
         self.rules_text.delete("1.0", tk.END)
         self.rules_text.config(state="disabled")
 
+    def update_common_warning(self, is_common: bool) -> None:
+        """Show or hide the common-password warning."""
+        if is_common:
+            self.warning_label.config(text=COMMON_PASSWORD_WARNING, fg=WARNING)
+            self.warning_label.pack(fill="x", padx=12, pady=(0, 10))
+        else:
+            self.warning_label.config(text="")
+            self.warning_label.pack_forget()
+
     def clear_password(self) -> None:
         self.password_var.set("")
         self.show_var.set(False)
@@ -237,4 +260,5 @@ class PasswordStrengthCheckerApp:
         self.result_strength.set("Strength result will appear here.")
         self.result_label.config(fg=self.strength_color(StrengthLevel.STRONG))
         self.meter_fill.config(width=0)
+        self.update_common_warning(False)
         self.clear_rules_display()

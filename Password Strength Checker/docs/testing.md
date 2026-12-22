@@ -8,6 +8,7 @@ The unit test suite lives in `tests/unit/` and covers:
 - Password evaluation.
 - Input validation.
 - Strength scoring.
+- Common-password detection.
 
 ## Integration tests
 

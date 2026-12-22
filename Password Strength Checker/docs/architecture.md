@@ -3,8 +3,8 @@
 ## Overview
 
 The Password Strength Checker is a small local Tkinter desktop application.
-Version 0.3 organizes the existing v0.2 functionality into a small
-`password_checker` package while preserving the original behaviour.
+Version 0.4 adds local common-password detection on top of the v0.2/v0.3
+basic rule functionality.
 
 ## Modules
 
@@ -19,6 +19,7 @@ Version 0.3 organizes the existing v0.2 functionality into a small
 - `password_checker/rules.py` — basic password rules and checks.
 - `password_checker/scoring.py` — weighted rule coverage calculation.
 - `password_checker/evaluator.py` — password evaluation and suggestions.
+- `password_checker/common_passwords.py` — local common-password list and detection.
 
 ## Data flow
 

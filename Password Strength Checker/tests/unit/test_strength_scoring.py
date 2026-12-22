@@ -43,10 +43,18 @@ class StrengthScoringTestCase(unittest.TestCase):
         self.assertEqual(calculate_rule_coverage(result), 0)
 
     def test_coverage_is_clamped_to_zero_and_hundred(self):
-        full_result = evaluate_password("Password1!")
+        full_result = evaluate_password("Str0ng!Pass1")
         empty_result = evaluate_password("       ")
         self.assertEqual(calculate_rule_coverage(full_result), 100)
         self.assertEqual(calculate_rule_coverage(empty_result), 0)
+
+    def test_common_password_keeps_full_coverage_but_gets_weak_final_result(self):
+        # "Password1!" satisfies all basic rules (100% coverage) but is a
+        # common password, so the final assessment is Weak.
+        result = evaluate_password("Password1!")
+        self.assertEqual(calculate_rule_coverage(result), 100)
+        self.assertTrue(result.is_common)
+        self.assertEqual(result.strength, StrengthLevel.WEAK)
 
 
 if __name__ == "__main__":

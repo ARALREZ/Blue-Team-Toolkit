@@ -14,7 +14,7 @@ class PasswordCheckerIntegrationTestCase(unittest.TestCase):
     """End-to-end checks across rules, evaluation and scoring."""
 
     def test_full_pipeline_for_strong_password(self):
-        result = evaluate_password("Password1!")
+        result = evaluate_password("Str0ng!Pass1")
         self.assertEqual(result.strength, StrengthLevel.STRONG)
         self.assertEqual(calculate_rule_coverage(result), 100)
 

@@ -25,7 +25,7 @@ class PasswordStrengthCheckerGuiTestCase(unittest.TestCase):
         self.root.destroy()
 
     def test_check_updates_strength_and_meter(self) -> None:
-        self.app.password_var.set("Password1!")
+        self.app.password_var.set("Str0ng!Pass1")
         self.app.check_password()
         self.assertEqual(
             self.app.result_strength.get(),
@@ -33,8 +33,17 @@ class PasswordStrengthCheckerGuiTestCase(unittest.TestCase):
         )
         self.assertEqual(self.app.meter_fill.cget("width"), 380)
 
+    def test_common_password_shows_warning_and_weak_result(self) -> None:
+        self.app.password_var.set("password")
+        self.app.check_password()
+        self.assertEqual(
+            self.app.result_strength.get(),
+            "Strength: Weak (Rule Coverage: 53%)",
+        )
+        self.assertTrue(self.app.warning_label.cget("text"))
+
     def test_clear_resets_interface(self) -> None:
-        self.app.password_var.set("Password1!")
+        self.app.password_var.set("Str0ng!Pass1")
         self.app.check_password()
         self.app.clear_password()
         self.assertEqual(self.app.password_var.get(), "")
@@ -42,6 +51,7 @@ class PasswordStrengthCheckerGuiTestCase(unittest.TestCase):
             self.app.result_strength.get(), "Strength result will appear here."
         )
         self.assertEqual(self.app.meter_fill.cget("width"), 0)
+        self.assertEqual(self.app.warning_label.cget("text"), "")
 
 
 if __name__ == "__main__":
