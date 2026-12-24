@@ -5,7 +5,7 @@ from .config import MIN_LENGTH
 from .models import StrengthLevel, StrengthResult
 from .rules import check_password_rules
 
-SUGGESTIONS: dict[str, str] = {
+SUGGESTIONS = {
     "At least 8 characters long": f"Add at least {MIN_LENGTH} characters.",
     "Contains an uppercase letter": "Add at least one uppercase letter (A-Z).",
     "Contains a lowercase letter": "Add at least one lowercase letter (a-z).",

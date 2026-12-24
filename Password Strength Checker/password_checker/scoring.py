@@ -14,9 +14,7 @@ def calculate_rule_coverage(result: StrengthResult) -> int:
         return 0
     total_weight = sum(STRENGTH_WEIGHTS.values())
     score = sum(
-        STRENGTH_WEIGHTS.get(check.label, 0.0)
-        for check in result.checks
-        if check.passed
+        STRENGTH_WEIGHTS[check.label] for check in result.checks if check.passed
     )
-    percent = round(100.0 * score / total_weight)
+    percent = round(100 * score / total_weight)
     return max(0, min(100, percent))
